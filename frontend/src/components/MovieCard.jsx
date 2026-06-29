@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useCompare } from "../context/CompareContext";
+import { useNavigate } from "react-router-dom";
 import {
   getCollections,
   addMovieToCollection,
@@ -8,6 +10,8 @@ import {
 function MovieCard({ movie }) {
   const [collections, setCollections] = useState([]);
   const [selectedCollection, setSelectedCollection] = useState("");
+  const { selectedMovies, addMovie } = useCompare();
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadCollections();
@@ -164,13 +168,13 @@ function MovieCard({ movie }) {
     }
 
     try {
-     await addMovieToCollection(selectedCollection, {
+  await addMovieToCollection(selectedCollection, {
   movie_id: String(
     movie.imdbID || movie.movie_id || movie.title
   ),
   movie_title: movie.title,
   poster_path: movie.poster,
-});
+  });
 
       alert("Movie added to collection 📁");
     } catch (error) {
@@ -181,7 +185,28 @@ function MovieCard({ movie }) {
       );
     }
   };
+  const handleCompare = () => {
+  const alreadySelected = selectedMovies.some(
+    (m) => m.imdbID === movie.imdbID
+  );
 
+  if (alreadySelected) {
+    alert("Already selected");
+    return;
+  }
+
+  if (selectedMovies.length >= 2) {
+    alert("Only 2 movies allowed");
+    return;
+  }
+
+  addMovie(movie);
+
+  // IMPORTANT FIX 👇
+  if (selectedMovies.length === 1) {
+    navigate("/compare");
+  }
+};
   return (
     <div className="movie-card">
       <img
@@ -252,6 +277,13 @@ function MovieCard({ movie }) {
         >
           📁 Add to Collection
         </button>
+
+      <button
+  className="compare-btn"
+  onClick={handleCompare}
+>
+  ⚖️ Compare
+     </button>
       </div>
     </div>
   );

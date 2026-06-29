@@ -2,53 +2,45 @@ import axios from "axios";
 
 const API = "https://collect-dd4h.onrender.com";
 
-const getToken = () => localStorage.getItem("token");
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
 
-export const getNotifications = async () => {
-  const res = await axios.get(`${API}/notifications`, {
+  if (!token) return {};
+
+  return {
     headers: {
-      Authorization: `Bearer ${getToken()}`
-    }
-  });
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
 
+// GET notifications
+export const getNotifications = async () => {
+  const res = await axios.get(`${API}/notifications`, getAuthHeaders());
   return res.data;
 };
 
+// unread count
+export const getUnreadCount = async () => {
+  const res = await axios.get(`${API}/notifications/unread-count`, getAuthHeaders());
+  return res.data;
+};
+
+// mark read
 export const markAsRead = async (id) => {
   const res = await axios.patch(
     `${API}/notifications/${id}/read`,
     {},
-    {
-      headers: {
-        Authorization: `Bearer ${getToken()}`
-      }
-    }
+    getAuthHeaders()
   );
-
   return res.data;
 };
 
+// delete
 export const deleteNotification = async (id) => {
   const res = await axios.delete(
     `${API}/notifications/${id}`,
-    {
-      headers: {
-        Authorization: `Bearer ${getToken()}`
-      }
-    }
+    getAuthHeaders()
   );
-
-  return res.data;
-};
-export const getUnreadCount = async () => {
-  const res = await axios.get(
-    `${API}/notifications/unread-count`,
-    {
-      headers: {
-        Authorization: `Bearer ${getToken()}`
-      }
-    }
-  );
-
   return res.data;
 };

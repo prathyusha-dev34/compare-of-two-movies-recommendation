@@ -1,17 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import false
 
 from app.database import Base, engine
-from app import models
 
-# Import models so SQLAlchemy creates the tables
+# =========================
+# MODELS (CREATE TABLES)
+# =========================
 from app.models.collection import Collection, CollectionMovie
 from app.models.notification import Notification
 from app.models.review_like import ReviewLike
 
 # =========================
-# IMPORT ROUTES
+# ROUTES
 # =========================
 from app.routes import (
     auth,
@@ -25,16 +25,12 @@ from app.routes import (
     profile,
     collections,
     notification,
-    reviews,
 )
 
-# =========================
-# IMPORT ADMIN ROUTER
-# =========================
 from app.routes.admin import router as admin_router
 
 # =========================
-# CREATE DATABASE TABLES
+# CREATE TABLES
 # =========================
 Base.metadata.create_all(bind=engine)
 
@@ -44,20 +40,22 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Movie Backend API")
 
 # =========================
-# CORS CONFIG
+# CORS (IMPORTANT FIX)
 # =========================
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "*"
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://your-frontend-domain.vercel.app"
     ],
-    allow_credentials=False,
+    allow_credentials=True,   # 🔥 MUST be True for JWT auth
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"],       # 🔥 MUST allow Authorization header
 )
 
 # =========================
-# APPLICATION ROUTES
+# ROUTES
 # =========================
 app.include_router(auth.router)
 app.include_router(favorites.router)
@@ -71,7 +69,5 @@ app.include_router(profile.router)
 app.include_router(collections.router)
 app.include_router(notification.router)
 
-# =========================
-# ADMIN ROUTES
-# =========================
+# ADMIN
 app.include_router(admin_router)

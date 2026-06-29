@@ -5,6 +5,12 @@ const API_URL = "https://collect-dd4h.onrender.com/collections";
 const getAuthHeader = () => {
   const token = localStorage.getItem("token");
 
+  // ⚠️ IMPORTANT: prevent undefined token calls
+  if (!token) {
+    console.warn("No token found in localStorage");
+    return {};
+  }
+
   return {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -41,10 +47,7 @@ export const createCollection = async (data) => {
 };
 
 // Update collection
-export const updateCollection = async (
-  collectionId,
-  data
-) => {
+export const updateCollection = async (collectionId, data) => {
   const response = await axios.put(
     `${API_URL}/${collectionId}`,
     data,
@@ -54,9 +57,7 @@ export const updateCollection = async (
 };
 
 // Delete collection
-export const deleteCollection = async (
-  collectionId
-) => {
+export const deleteCollection = async (collectionId) => {
   const response = await axios.delete(
     `${API_URL}/${collectionId}`,
     getAuthHeader()
@@ -65,10 +66,7 @@ export const deleteCollection = async (
 };
 
 // Add movie to collection
-export const addMovieToCollection = async (
-  collectionId,
-  movie
-) => {
+export const addMovieToCollection = async (collectionId, movie) => {
   const response = await axios.post(
     `${API_URL}/${collectionId}/movies`,
     movie,
@@ -78,10 +76,7 @@ export const addMovieToCollection = async (
 };
 
 // Remove movie from collection
-export const removeMovieFromCollection = async (
-  collectionId,
-  movieId
-) => {
+export const removeMovieFromCollection = async (collectionId, movieId) => {
   const response = await axios.delete(
     `${API_URL}/${collectionId}/movies/${movieId}`,
     getAuthHeader()

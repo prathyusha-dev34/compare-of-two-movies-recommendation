@@ -20,7 +20,7 @@ import AdminReviews from "./pages/AdminReviews";
 import Collections from "./pages/Collections";
 import CollectionDetails from "./pages/CollectionDetails";
 import Notifications from "./pages/Notifications";
-
+import CompareMovies from "./pages/CompareMovies";
 // Route Guards
 import ProtectedRoute from "./router";
 import AdminRoute from "./components/AdminRoute";
@@ -133,13 +133,27 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route
+  path="/notifications"
+  element={
+    <ProtectedRoute>
+      <Notifications />
+    </ProtectedRoute>
+  }
+/>
+
+      <Route
+      path="/compare"
+      element={
+     <ProtectedRoute>
+      <CompareMovies />
+    </ProtectedRoute>
+  }
+/>
 
         {/* Redirect Unknown Routes */}
         <Route path="*" element={<Navigate to="/" replace />} />
 
-<Route path="/notifications" element={<Notifications />} />
-
-<Route path="/notifications" element={<Notifications />} />
       </Routes>
     </BrowserRouter>
   );

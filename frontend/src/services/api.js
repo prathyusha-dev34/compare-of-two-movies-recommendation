@@ -1,35 +1,18 @@
 import axios from "axios";
 
-// Base API URL
 const API = axios.create({
-   baseURL: "https://collect-dd4h.onrender.com",
+  baseURL: "https://collect-dd4h.onrender.com",
 });
 
-// Add token automatically
-API.interceptors.request.use(
+// Auto token attach
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
 
-  (config) => {
-
-    const token =
-      localStorage.getItem("token");
-
-    if (token) {
-
-      config.headers.Authorization =
-        `Bearer ${token}`;
-
-    }
-
-    return config;
-
-  },
-
-  (error) => {
-
-    return Promise.reject(error);
-
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
-);
+  return config;
+});
 
 export default API;

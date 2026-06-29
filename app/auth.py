@@ -17,23 +17,16 @@ pwd_context = CryptContext(
     deprecated="auto"
 )
 
-oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/auth/login"
-)
+# 🔥 IMPORTANT FIX (remove leading slash)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 
 def hash_password(password: str):
     return pwd_context.hash(password)
 
 
-def verify_password(
-    plain_password: str,
-    hashed_password: str
-):
-    return pwd_context.verify(
-        plain_password,
-        hashed_password
-    )
+def verify_password(plain_password: str, hashed_password: str):
+    return pwd_context.verify(plain_password, hashed_password)
 
 
 def create_access_token(data: dict):
@@ -73,14 +66,17 @@ def get_current_user(
         if user_id is None:
             raise credentials_exception
 
-    except JWTError:
+    except JWTError as e:
+        print("JWT ERROR:", str(e))
         raise credentials_exception
 
-    user = (
-        db.query(User)
-        .filter(User.id == int(user_id))
-        .first()
-    )
+    # 🔥 FIX: convert safely
+    try:
+        user_id = int(user_id)
+    except:
+        raise credentials_exception
+
+    user = db.query(User).filter(User.id == user_id).first()
 
     if not user:
         raise HTTPException(
@@ -92,19 +88,12 @@ def get_current_user(
 
 
 # ==========================
-# ADMIN AUTHORIZATION
+# ADMIN CHECK
 # ==========================
-def get_admin_user(
-    current_user: User = Depends(get_current_user)
-):
-    """
-    Allows only admin users.
-    """
-
+def get_admin_user(current_user: User = Depends(get_current_user)):
     if not current_user.is_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required"
         )
-
     return current_user
