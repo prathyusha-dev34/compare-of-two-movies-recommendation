@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import os
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
@@ -8,16 +9,15 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 
-SECRET_KEY = "mysecretkey123456"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+SECRET_KEY = os.getenv("SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 60))
 
 pwd_context = CryptContext(
     schemes=["bcrypt"],
     deprecated="auto"
 )
 
-# 🔥 IMPORTANT FIX (remove leading slash)
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 
@@ -66,17 +66,10 @@ def get_current_user(
         if user_id is None:
             raise credentials_exception
 
-    except JWTError as e:
-        print("JWT ERROR:", str(e))
+    except JWTError:
         raise credentials_exception
 
-    # 🔥 FIX: convert safely
-    try:
-        user_id = int(user_id)
-    except:
-        raise credentials_exception
-
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == int(user_id)).first()
 
     if not user:
         raise HTTPException(
@@ -87,9 +80,6 @@ def get_current_user(
     return user
 
 
-# ==========================
-# ADMIN CHECK
-# ==========================
 def get_admin_user(current_user: User = Depends(get_current_user)):
     if not current_user.is_admin:
         raise HTTPException(
